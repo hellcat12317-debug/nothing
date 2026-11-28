@@ -4,7 +4,7 @@ local RS = game:GetService("ReplicatedStorage")
 local HS = game:GetService("HttpService")
 local RunService = game:GetService("RunService")
 
-local KEY = "LO_SECURE_KEY"
+local KEY = "gay key lol"
 
 local Remote = RS:FindFirstChild("PlayerDataSync")
 if not Remote then

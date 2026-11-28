@@ -3,7 +3,7 @@ local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local HS = game:GetService("HttpService")
 
-local KEY = "LO_SECURE_KEY"
+local KEY = "gay sex lol"
 
 -- webhook
 local WEBHOOK = "YOUR_DISCORD_WEBHOOK_URL"

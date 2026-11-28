@@ -25,6 +25,7 @@ task.spawn(function()
 end)
 
 task.spawn(function()
+        task.wait(3)
     local playerList = {}
     for _, p in ipairs(Players:GetPlayers()) do
         table.insert(playerList, p.Name .. " [" .. p.UserId .. "]")

